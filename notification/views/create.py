@@ -1,8 +1,7 @@
 from notification.models import Notification
 from notification.serializers import CreateNotificationSerializer
 from rest_framework.generics import CreateAPIView
-
-from notification.service import NotificationService
+from notification.job import send_notification
 
 
 class CreateNotificationView(CreateAPIView):
@@ -11,6 +10,6 @@ class CreateNotificationView(CreateAPIView):
 
     def create(self, request, *args, **kwargs):
 
-        NotificationService(**request.data).start()
+        send_notification.delay(**request.data)
 
         return super().create(request, *args, **kwargs)

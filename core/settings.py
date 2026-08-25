@@ -13,6 +13,8 @@ DEBUG = True
 ALLOWED_HOSTS = []
 
 
+NTFY_URL = os.getenv("NTFY_URL")
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",

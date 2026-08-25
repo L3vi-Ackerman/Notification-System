@@ -1,6 +1,5 @@
-import os
-
 import requests
+from django.conf import settings
 
 
 class NotificationService:
@@ -13,13 +12,11 @@ class NotificationService:
         self.message = message
 
     def start(self) -> None:
-        self._send_notification()
+        self._send()
 
-    def _send_notification(self):
-        print("notification sent")
-
+    def _send(self):
         response = requests.post(
-            f"{os.getenv('NTFY_URL')}/{self.topic}",
+            f"{settings.NTFY_URL}/{self.topic}",
             data=self.message,
         )
 
