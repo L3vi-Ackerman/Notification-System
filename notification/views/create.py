@@ -8,8 +8,7 @@ class CreateNotificationView(CreateAPIView):
     queryset = Notification.objects.all()
     serializer_class = CreateNotificationSerializer
 
-    def create(self, request, *args, **kwargs):
+    def perform_create(self, serializer):
+        notification = serializer.save()
 
-        send_notification.delay(**request.data)
-
-        return super().create(request, *args, **kwargs)
+        send_notification.delay(notification.id)
