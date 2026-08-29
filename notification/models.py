@@ -10,7 +10,7 @@ class Notification(AbstractBaseModel):
 
     status = models.CharField(
         max_length=20,
-        choices=NotificationStatus.NOTIFICATION_STATUS,
+        choices=NotificationStatus.choices,
         default=NotificationStatus.PENDING,
     )
 

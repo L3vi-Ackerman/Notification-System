@@ -10,5 +10,6 @@ class CreateNotificationView(CreateAPIView):
 
     def perform_create(self, serializer):
         notification = serializer.save()
+        breakpoint()
 
-        send_notification.delay(notification.id)
+        send_notification.delay(notification)

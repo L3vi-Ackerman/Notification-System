@@ -1,12 +1,8 @@
-class NotificationStatus:
-    PENDING = "pending"
-    PROCESSING = "processing"
-    SENT = "sent"
-    FAILED = "failed"
+from django.db import models
 
-    NOTIFICATION_STATUS = [
-        (PENDING, "Pending"),
-        (PROCESSING, "Processing"),
-        (SENT, "Sent"),
-        (FAILED, "Failed"),
-    ]
+
+class NotificationStatus(models.TextChoices):
+    PENDING = "pending", "Pending"
+    PROCESSING = "processing", "Processing"
+    SENT = "sent", "Sent"
+    FAILED = "failed", "Failed"
