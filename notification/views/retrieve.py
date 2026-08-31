@@ -6,4 +6,5 @@ from notification.serializers.retrieve import RetrieveNotificationSerializer
 
 class RetrieveNotificationView(RetrieveAPIView):
     serializer_class = RetrieveNotificationSerializer
+
     queryset = Notification.objects.all()

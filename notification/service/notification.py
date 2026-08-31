@@ -1,6 +1,7 @@
 import requests
 from django.conf import settings
 from django.utils import timezone
+from base.helpers import LoggerHelper, LogType
 
 from notification.choices.status import NotificationStatus
 from notification.models import Notification
@@ -32,12 +33,25 @@ class NotificationService:
         try:
             self._send_notification()
 
+            LoggerHelper.log(
+                type=LogType.INFO,
+                date=str(timezone.localdate()),
+                action=f"Notification: {self.notification.id} sent",
+            )
+
         except Exception as exc:
             self._update_status(
                 NotificationStatus.FAILED,
                 error=str(exc),
                 failed_at=timezone.now(),
             )
+
+            LoggerHelper.log(
+                type=LogType.ERROR,
+                date=str(timezone.localdate()),
+                action=f"Failed to send notification: {self.notification.id}",
+            )
+
             return
 
         self._update_status(
