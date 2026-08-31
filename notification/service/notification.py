@@ -52,7 +52,7 @@ class NotificationService:
                 action=f"Failed to send notification: {self.notification.id}",
             )
 
-            return
+            raise
 
         self._update_status(
             NotificationStatus.SENT,
