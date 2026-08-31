@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django_rq",
     "rest_framework",
+    "django_crontab",
     "notification",
 ]
 
@@ -117,6 +118,10 @@ LOGGING = {
         "level": "INFO",
     },
 }
+
+CRONJOBS = [
+    ("0 0 * * *", "notification.job.scheduled_notification_job"),
+]
 
 MAILERS = {
     "default": {
