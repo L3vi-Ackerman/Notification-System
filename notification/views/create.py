@@ -23,7 +23,7 @@ class CreateNotificationView(CreateAPIView):
             action=f"Notification: {notification.id} created",
         )
 
-        send_notification.delay(notification)
+        send_notification.delay(notification.id)
 
     def create(self, request, *args, **kwargs):
         super().create(request, *args, **kwargs)

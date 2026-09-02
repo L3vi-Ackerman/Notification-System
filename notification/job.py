@@ -1,21 +1,36 @@
-from django_rq import job
-from rq import Retry
-from redis import Redis
-from rq import Queue
+from django_rq import get_connection, job
+from rq import Queue, Retry
 from rq.job import Job
 from rq.registry import FailedJobRegistry
+
+from notification.models import Notification
 from notification.service import NotificationService
+from notification.service.redis import NotificationRedisService
 
 
-@job("default", retry=Retry(max=3, interval=15))
-def send_notification(notification) -> None:
-    service = NotificationService(notification=notification)
-    service.run()
+@job(
+    "default",
+    retry=Retry(max=3, interval=15),
+    result_ttl=0,
+)
+def send_notification(notification_id: str) -> None:
+    try:
+        notification = Notification.objects.only(
+            "topic",
+            "message",
+        ).get(id=notification_id)
+
+    except Notification.DoesNotExist:
+        return
+
+    NotificationService(notification=notification).run()
 
 
 def scheduled_notification_job():
-    redis = Redis(port=6378, password="redis-password-dev")
+    redis = get_connection()
+
     queue = Queue(connection=redis)
+
     registry = FailedJobRegistry(queue=queue)
 
     job_ids = registry.get_job_ids()
@@ -24,4 +39,6 @@ def scheduled_notification_job():
         job = Job.fetch(job_id, connection=redis)
         notification = job.args[0]
 
-        send_notification.delay(notification)
+        send_notification.delay(notification.id)
+
+    NotificationRedisService().flush_results()
