@@ -45,11 +45,14 @@ def scheduled_notification_job():
 
     job_ids = registry.get_job_ids()
 
-    LoggerHelper.log(
-        type=LogType.INFO,
-        date=str(timezone.localdate()),
-        action="reached after job_ids",
-    )
+    if len(job_ids) == 0:
+        LoggerHelper.log(
+            type=LogType.INFO,
+            date=str(timezone.localdate()),
+            action="[cron] No failed jobs in the registry. So terminating cron execution",
+        )
+
+        return
 
     for job_id in job_ids:
         job = Job.fetch(job_id, connection=redis)

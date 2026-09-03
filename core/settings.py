@@ -121,7 +121,7 @@ LOGGING = {
 
 CRONJOBS = [
     (
-        {os.getenv("CRON_CONFIG")},
+        os.getenv("CRON_CONFIG"),
         "notification.job.scheduled_notification_job",
         f">> {os.getenv('LOG_OUTPUT_FILE_PATH')}",
     ),
