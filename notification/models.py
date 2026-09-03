@@ -20,5 +20,7 @@ class Notification(AbstractBaseModel):
 
     error = models.TextField(blank=True)
 
+    retry_count = models.PositiveBigIntegerField(default=0)
+
     def __str__(self):
         return f"{self.id} - {self.status}"
