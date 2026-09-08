@@ -1,22 +1,30 @@
 from django.utils import timezone
-from rest_framework.response import Response
-
-from base.helpers.logger import LogType
-from notification.models import Notification
-from notification.serializers import CreateNotificationSerializer
 from rest_framework.generics import CreateAPIView
-from notification.job import send_notification
 
 from base.helpers import LoggerHelper
+from base.helpers.logger import LogType
+from notification.helper import IdempotentCreateMixin
+from notification.job import send_notification
+from notification.models import IdempotencyRecord, Notification
+from notification.serializers import CreateNotificationSerializer
 
 
-class CreateNotificationView(CreateAPIView):
+class CreateNotificationView(
+    IdempotentCreateMixin,
+    CreateAPIView,
+):
     queryset = Notification.objects.all()
     serializer_class = CreateNotificationSerializer
     throttle_scope = "create-notification"
 
     def perform_create(self, serializer):
         notification = serializer.save()
+
+        if self._idempotency_key:
+            IdempotencyRecord.objects.create(
+                key=self._idempotency_key,
+                notification_ids=[notification.id],
+            )
 
         LoggerHelper.log(
             type=LogType.INFO,
@@ -26,7 +34,4 @@ class CreateNotificationView(CreateAPIView):
 
         send_notification.delay(notification.id)
 
-    def create(self, request, *args, **kwargs):
-        super().create(request, *args, **kwargs)
-
-        return Response({"status": "queued"})
+        self._created_notification = notification

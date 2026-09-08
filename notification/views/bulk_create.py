@@ -1,19 +1,27 @@
-from rest_framework.generics import CreateAPIView
-from notification.serializers import BatchCreateNotificationSerializer
-from base.helpers import LogType, LoggerHelper
-from rest_framework.response import Response
 from django.utils import timezone
+from rest_framework.generics import CreateAPIView
+
+from base.helpers import LoggerHelper, LogType
+from notification.helper import IdempotentCreateMixin
 from notification.job import send_notification
-from rest_framework import status
+from notification.models import IdempotencyRecord
+from notification.serializers import BatchCreateNotificationSerializer
 
 
-class BatchCreateNotificationView(CreateAPIView):
+class BatchCreateNotificationView(
+    IdempotentCreateMixin,
+    CreateAPIView,
+):
     serializer_class = BatchCreateNotificationSerializer
 
-    def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        notifications = serializer.save()  # calls .create(), returns list[Notification]
+    def perform_create(self, serializer):
+        notifications = serializer.save()
+
+        if self._idempotency_key:
+            IdempotencyRecord.objects.create(
+                key=self._idempotency_key,
+                notification_ids=[n.id for n in notifications],
+            )
 
         LoggerHelper.log(
             type=LogType.INFO,
@@ -24,10 +32,4 @@ class BatchCreateNotificationView(CreateAPIView):
         for notification in notifications:
             send_notification.delay(notification.id)
 
-        return Response(
-            {
-                "status": "queued",
-                "count": len(notifications),
-            },
-            status=status.HTTP_201_CREATED,
-        )
+        self._created_notifications = notifications
