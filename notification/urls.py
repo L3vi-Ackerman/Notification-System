@@ -1,6 +1,10 @@
 from django.urls import path
 
-from notification.views import CreateNotificationView, RetrieveNotificationView
+from notification.views import (
+    BatchCreateNotificationView,
+    CreateNotificationView,
+    RetrieveNotificationView,
+)
 
 urlpatterns = [
     path(
@@ -10,5 +14,9 @@ urlpatterns = [
     path(
         "retrieve/<uuid:pk>/",
         RetrieveNotificationView.as_view(),
+    ),
+    path(
+        "bulk-create/",
+        BatchCreateNotificationView.as_view(),
     ),
 ]

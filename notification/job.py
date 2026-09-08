@@ -1,6 +1,6 @@
-from django_rq import get_connection, job
-from django.db.models import F, query
+from django.db.models import F
 from django.utils import timezone
+from django_rq import get_connection, job
 from rq import Queue, Retry
 from rq.job import Job
 from rq.registry import FailedJobRegistry
