@@ -1,11 +1,21 @@
 import requests
 from django.conf import settings as S
 from django.utils import timezone
-
+from base.constants import REQUEST_TIMEOUT
 from base.helpers import LoggerHelper, LogType
-from notification.choices.status import NotificationStatus
+from notification.choices import NotificationStatus
 from notification.models import Notification
+from notification.rate_limiter import TokenBucketRateLimiter
 from notification.service.redis import NotificationRedisService
+
+
+_session = requests.Session()
+
+_ntfy_rate_limiter = TokenBucketRateLimiter(
+    name="ntfy",
+    capacity=S.NTFY_RATE_LIMIT_CAPACITY,
+    refill_rate=S.NTFY_RATE_LIMIT_PER_SECOND,
+)
 
 
 class NotificationService:
@@ -14,10 +24,12 @@ class NotificationService:
         self.redis_service = NotificationRedisService()
 
     def _send_notification(self):
-        response = requests.post(
+        _ntfy_rate_limiter.acquire()
+
+        response = _session.post(
             f"{S.NTFY_URL}/{self.notification.topic}",
             data=self.notification.message,
-            timeout=10,
+            timeout=REQUEST_TIMEOUT,
         )
 
         response.raise_for_status()

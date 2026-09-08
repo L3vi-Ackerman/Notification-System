@@ -6,13 +6,14 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+NTFY_URL = os.getenv("NTFY_URL")
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "").split(",")
+NTFY_RATE_LIMIT_CAPACITY = int(os.getenv("NTFY_RATE_LIMIT_CAPACITY", 60))
+NTFY_RATE_LIMIT_PER_SECOND = float(os.getenv("NTFY_RATE_LIMIT_PER_SECOND", 0.2))
+
 
 DEBUG = True
-
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "").split(",")
-
-NTFY_URL = os.getenv("NTFY_URL")
 
 INSTALLED_APPS = [
     "django.contrib.admin",

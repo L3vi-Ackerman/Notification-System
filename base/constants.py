@@ -1,5 +1,4 @@
-RESULT_QUEUE_KEY = "notification:results"
-
-BATCH_SIZE = 1000
-
 MAX_RETRIES = 3
+BATCH_SIZE = 1000
+REQUEST_TIMEOUT = 5
+RESULT_QUEUE_KEY = "notification:results"
