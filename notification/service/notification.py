@@ -17,12 +17,12 @@ class NotificationService:
         response = requests.post(
             f"{S.NTFY_URL}/{self.notification.topic}",
             data=self.notification.message,
+            timeout=10,
         )
 
         response.raise_for_status()
 
     def run(self) -> None:
-
         try:
             self._send_notification()
 

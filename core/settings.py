@@ -37,6 +37,15 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+REST_FRAMEWORK = {
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.ScopedRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "create-notification": "100/min",
+    },
+}
+
 RQ_QUEUES = {
     "default": {
         "HOST": os.getenv("REDIS_HOST"),
@@ -121,9 +130,14 @@ LOGGING = {
 
 CRONJOBS = [
     (
-        os.getenv("CRON_CONFIG"),
-        "notification.job.scheduled_notification_job",
-        f">> {os.getenv('LOG_OUTPUT_FILE_PATH')}",
+        os.getenv("RETRY_JOB_CONFIG"),
+        "notification.job.retry_notification_job",
+        f">> {os.getenv('RETRY_JOB_LOG_PATH')}",
+    ),
+    (
+        os.getenv("FLUSH_RESULT_JOB_CONFIG"),
+        "notification.job.flush_notification_results_job",
+        f">> {os.getenv('FLUSH_JOB_LOG_PATH')}",
     ),
 ]
 

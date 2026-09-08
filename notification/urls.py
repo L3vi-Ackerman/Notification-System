@@ -11,5 +11,4 @@ urlpatterns = [
         "retrieve/<uuid:pk>/",
         RetrieveNotificationView.as_view(),
     ),
-    # path("retrieve/<uuid:pk>/", RetrieveJobView.as_view()),
 ]

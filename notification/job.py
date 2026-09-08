@@ -1,5 +1,5 @@
 from django_rq import get_connection, job
-from django.db.models import F
+from django.db.models import F, query
 from django.utils import timezone
 from rq import Queue, Retry
 from rq.job import Job
@@ -20,6 +20,7 @@ from notification.service.redis import NotificationRedisService
 def send_notification(notification_id: str) -> None:
     try:
         notification = Notification.objects.only(
+            "id",
             "topic",
             "message",
         ).get(id=notification_id)
@@ -30,17 +31,26 @@ def send_notification(notification_id: str) -> None:
     NotificationService(notification=notification).run()
 
 
-def scheduled_notification_job():
+def flush_notification_results_job():
     LoggerHelper.log(
         type=LogType.INFO,
         date=str(timezone.localdate()),
-        action="[cron] Cron Job action started",
+        action="[cron] Flushing notification results",
+    )
+
+    NotificationRedisService().flush_results()
+
+
+def retry_notification_job():
+
+    LoggerHelper.log(
+        type=LogType.INFO,
+        date=str(timezone.localdate()),
+        action="[cron] Retry job started",
     )
 
     redis = get_connection()
-
     queue = Queue(connection=redis)
-
     registry = FailedJobRegistry(queue=queue)
 
     job_ids = registry.get_job_ids()
@@ -49,30 +59,28 @@ def scheduled_notification_job():
         LoggerHelper.log(
             type=LogType.INFO,
             date=str(timezone.localdate()),
-            action="[cron] No failed jobs in the registry. So terminating cron execution",
+            action="[cron] No failed jobs in the registry",
         )
 
         return
 
-    for job_id in job_ids:
-        job = Job.fetch(job_id, connection=redis)
+    for id in job_ids:
+        rq_job = Job.fetch(id, connection=redis)
+        notification_id = rq_job.args[0]
 
-        notification_id = job.args[0]
-
-        notification = Notification.objects.get(id=notification_id)
-
-        if not notification:
-            registry.remove(job)
+        try:
+            notification = Notification.objects.get(id=notification_id)
+        except Notification.DoesNotExist:
+            registry.remove(rq_job)
+            continue
 
         if notification.retry_count >= MAX_RETRIES:
             LoggerHelper.log(
                 type=LogType.INFO,
                 date=str(timezone.localdate()),
-                action=f"[cron] Notification: {notification} exceeded max retries",
+                action=f"[cron] Notification: {notification_id} exceeded max retries",
             )
-
-            registry.remove(job)
-
+            registry.remove(rq_job)
             continue
 
         Notification.objects.filter(id=notification_id).update(
@@ -86,6 +94,4 @@ def scheduled_notification_job():
         )
 
         send_notification.delay(notification.id)
-        registry.remove(job)
-
-    NotificationRedisService().flush_results()
+        registry.remove(rq_job)

@@ -13,6 +13,7 @@ from base.helpers import LoggerHelper
 class CreateNotificationView(CreateAPIView):
     queryset = Notification.objects.all()
     serializer_class = CreateNotificationSerializer
+    throttle_scope = "create-notification"
 
     def perform_create(self, serializer):
         notification = serializer.save()
