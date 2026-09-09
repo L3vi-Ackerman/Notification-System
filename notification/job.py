@@ -5,7 +5,8 @@ from rq.job import Job
 from rq.registry import FailedJobRegistry
 
 from base.constants import MAX_RETRIES
-from base.helpers import LoggerHelper, LogType
+from base.helpers import LoggerHelper
+from base.choices import LogType
 from notification.models import Notification
 from notification.service import NotificationService
 from notification.service.redis import NotificationRedisService

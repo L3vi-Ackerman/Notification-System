@@ -1,4 +1,5 @@
 from rest_framework.generics import CreateAPIView
+from uuid import UUID
 
 from base.helpers import LoggerHelper
 from base.choices import LogType
@@ -19,11 +20,10 @@ class CreateNotificationView(
     def perform_create(self, serializer):
         notification = serializer.save()
 
-        if self._idempotency_key:
-            IdempotencyRecord.objects.create(
-                key=self._idempotency_key,
-                notification_ids=[notification.id],
-            )
+        IdempotencyRecord.objects.create(
+            key=UUID(self._idempotency_key),
+            notification_ids=[str(notification.id)],
+        )
 
         LoggerHelper.log(
             type=LogType.INFO,

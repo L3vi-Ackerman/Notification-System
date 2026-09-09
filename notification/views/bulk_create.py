@@ -17,11 +17,10 @@ class BatchCreateNotificationView(
     def perform_create(self, serializer):
         notifications = serializer.save()
 
-        if self._idempotency_key:
-            IdempotencyRecord.objects.create(
-                key=self._idempotency_key,
-                notification_ids=[n.id for n in notifications],
-            )
+        IdempotencyRecord.objects.create(
+            key=self._idempotency_key,
+            notification_ids=[n.id for n in notifications],
+        )
 
         LoggerHelper.log(
             type=LogType.INFO,

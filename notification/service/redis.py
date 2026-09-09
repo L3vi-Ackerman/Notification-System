@@ -7,7 +7,7 @@ from base.constants import (
     RESULT_QUEUE_KEY as RQK,
     BATCH_SIZE,
 )
-from notification.choices.status import NotificationStatus
+from base.choices import NotificationStatus
 from notification.models import Notification
 
 
@@ -61,6 +61,7 @@ class NotificationRedisService:
                 ["status", "sent_at"],
                 BATCH_SIZE,
             )
+
         if failed:
             Notification.objects.bulk_update(
                 failed,

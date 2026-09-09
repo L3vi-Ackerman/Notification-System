@@ -10,6 +10,6 @@ logger = logging.getLogger(__name__)
 class LoggerHelper:
     @staticmethod
     def log(type: LogType, action: str) -> None:
-        formatted_datetime = timezone.now().strftime("%Y-%m-%s | %H:%M:%S")
+        formatted_datetime = timezone.now().strftime("%Y-%m-%d | %H:%M:%S")
 
         logger.info(f"[{type.value}] [{formatted_datetime}] | {action}")
