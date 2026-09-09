@@ -34,4 +34,4 @@ class CreateNotificationView(
 
         send_notification.delay(notification.id)
 
-        self._created_notifications = notification
+        self._created_notification = notification
