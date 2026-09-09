@@ -1,10 +1,16 @@
 from base.models import AbstractBaseModel
 from django.db import models
 from notification.choices.status import NotificationStatus
+from notification.models.topic import Topic
 
 
 class Notification(AbstractBaseModel):
-    topic = models.CharField(max_length=255)
+    topic = models.ForeignKey(
+        Topic,
+        db_index=True,
+        on_delete=models.CASCADE,
+        related_name="topic",
+    )
 
     message = models.TextField()
 
