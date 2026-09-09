@@ -1,5 +1,4 @@
 from django.db.models import F
-from django.utils import timezone
 from django_rq import get_connection, job
 from rq import Queue, Retry
 from rq.job import Job
@@ -34,7 +33,6 @@ def send_notification(notification_id: str) -> None:
 def flush_notification_results_job():
     LoggerHelper.log(
         type=LogType.INFO,
-        date=str(timezone.localdate()),
         action="[cron] Flushing notification results",
     )
 
@@ -45,7 +43,6 @@ def retry_notification_job():
 
     LoggerHelper.log(
         type=LogType.INFO,
-        date=str(timezone.localdate()),
         action="[cron] Retry job started",
     )
 
@@ -58,7 +55,6 @@ def retry_notification_job():
     if len(job_ids) == 0:
         LoggerHelper.log(
             type=LogType.INFO,
-            date=str(timezone.localdate()),
             action="[cron] No failed jobs in the registry",
         )
 
@@ -77,7 +73,6 @@ def retry_notification_job():
         if notification.retry_count >= MAX_RETRIES:
             LoggerHelper.log(
                 type=LogType.INFO,
-                date=str(timezone.localdate()),
                 action=f"[cron] Notification: {notification_id} exceeded max retries",
             )
             registry.remove(rq_job)
@@ -89,7 +84,6 @@ def retry_notification_job():
 
         LoggerHelper.log(
             type=LogType.INFO,
-            date=str(timezone.localdate()),
             action=f"[cron] Notification: {notification_id} requeued (attempt {notification.retry_count + 1}).",
         )
 

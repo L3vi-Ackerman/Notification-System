@@ -1,8 +1,7 @@
-from django.utils import timezone
 from rest_framework.generics import CreateAPIView
 
 from base.helpers import LoggerHelper
-from base.helpers.logger import LogType
+from base.choices import LogType
 from notification.helper import IdempotentCreateMixin
 from notification.job import send_notification
 from notification.models import IdempotencyRecord, Notification
@@ -28,10 +27,9 @@ class CreateNotificationView(
 
         LoggerHelper.log(
             type=LogType.INFO,
-            date=str(timezone.localdate()),
             action=f"Notification: {notification.id} created",
         )
 
         send_notification.delay(notification.id)
 
-        self._created_notification = notification
+        self._created_notifications = notification

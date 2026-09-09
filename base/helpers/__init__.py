@@ -1,6 +1,5 @@
-from base.helpers.logger import LoggerHelper, LogType
+from base.helpers.logger import LoggerHelper
 
 __all__ = [
     "LoggerHelper",
-    "LogType",
 ]

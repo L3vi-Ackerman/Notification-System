@@ -1,7 +1,7 @@
-from django.utils import timezone
 from rest_framework.generics import CreateAPIView
 
-from base.helpers import LoggerHelper, LogType
+from base.helpers import LoggerHelper
+from base.choices import LogType
 from notification.helper import IdempotentCreateMixin
 from notification.job import send_notification
 from notification.models import IdempotencyRecord
@@ -25,7 +25,6 @@ class BatchCreateNotificationView(
 
         LoggerHelper.log(
             type=LogType.INFO,
-            date=str(timezone.localdate()),
             action=f"Batch created {len(notifications)} notifications",
         )
 

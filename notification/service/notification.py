@@ -2,8 +2,8 @@ import requests
 from django.conf import settings as S
 from django.utils import timezone
 from base.constants import REQUEST_TIMEOUT
-from base.helpers import LoggerHelper, LogType
-from notification.choices import NotificationStatus
+from base.helpers import LoggerHelper
+from base.choices import NotificationStatus, LogType
 from notification.models import Notification
 from notification.rate_limiter import TokenBucketRateLimiter
 from notification.service.redis import NotificationRedisService
@@ -46,7 +46,6 @@ class NotificationService:
 
             LoggerHelper.log(
                 type=LogType.INFO,
-                date=str(timezone.localdate()),
                 action=f"Notification: {self.notification.id} sent",
             )
 
@@ -62,7 +61,6 @@ class NotificationService:
 
             LoggerHelper.log(
                 type=LogType.ERROR,
-                date=str(timezone.localdate()),
                 action=f"Failed to send notification: {self.notification.id}",
             )
 

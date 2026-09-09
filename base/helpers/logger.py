@@ -1,15 +1,15 @@
 import logging
-from enum import Enum
+
+from django.utils import timezone
+
+from base.choices import LogType
 
 logger = logging.getLogger(__name__)
 
 
-class LogType(Enum):
-    INFO = "INFO"
-    ERROR = "ERROR"
-
-
 class LoggerHelper:
     @staticmethod
-    def log(type: LogType, date: str, action: str) -> None:
-        logger.info(f"[{type.value}] [{date}] | {action}")
+    def log(type: LogType, action: str) -> None:
+        formatted_datetime = timezone.now().strftime("%Y-%m-%s | %H:%M:%S")
+
+        logger.info(f"[{type.value}] [{formatted_datetime}] | {action}")

@@ -1,6 +1,6 @@
 from base.models import AbstractBaseModel
 from django.db import models
-from notification.choices.status import NotificationStatus
+from base.choices import NotificationStatus
 
 
 class Notification(AbstractBaseModel):
